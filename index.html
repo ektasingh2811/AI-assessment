@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QA AI Assessment — Explainer Video</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy: #0E1B3D;
+    --blue: #1A4B8C;
+    --accent: #E8A020;
+    --danger: #C0392B;
+    --safe: #1A7A5A;
+    --light: #F4F6FA;
+    --white: #FFFFFF;
+    --mid: #4A5568;
+    --border: rgba(255,255,255,0.12);
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: #06102B;
+    color: var(--white);
+    height: 100vh;
+    overflow: hidden;
+    user-select: none;
+  }
+
+  /* ── Slides Container ── */
+  #stage {
+    width: 100vw;
+    height: 100vh;
+    position: relative;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.6s ease;
+    overflow: hidden;
+  }
+  .slide.active {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  /* ── Controls ── */
+  #controls {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 24px;
+    background: rgba(6,16,43,0.92);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+  }
+
+  .ctrl-btn {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid var(--border);
+    color: white;
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 14px;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.2s;
+    flex-shrink: 0;
+  }
+  .ctrl-btn:hover { background: rgba(255,255,255,0.2); }
+
+  #progress-track {
+    flex: 1;
+    height: 4px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 2px;
+    cursor: pointer;
+    position: relative;
+  }
+  #progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 2px;
+    transition: width 0.3s ease;
+  }
+
+  #slide-counter {
+    font-size: 12px;
+    color: rgba(255,255,255,0.5);
+    min-width: 48px;
+    text-align: right;
+    font-weight: 500;
+  }
+
+  /* ── Script Panel ── */
+  #script-panel {
+    position: fixed;
+    bottom: 68px;
+    left: 24px;
+    right: 24px;
+    background: rgba(6,16,43,0.88);
+    backdrop-filter: blur(16px);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 18px;
+    font-size: 13px;
+    line-height: 1.7;
+    color: rgba(255,255,255,0.78);
+    max-height: 120px;
+    overflow-y: auto;
+    z-index: 99;
+    display: none;
+  }
+  #script-panel.visible { display: block; }
+
+  #script-toggle {
+    position: fixed;
+    bottom: 72px;
+    right: 24px;
+    z-index: 101;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid var(--border);
+    color: white;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 20px;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    transition: background 0.2s;
+  }
+  #script-toggle:hover { background: rgba(255,255,255,0.18); }
+
+  /* ══════════════════════════════════════════
+     SLIDE 1 — Cover
+  ══════════════════════════════════════════ */
+  #s1 {
+    background: radial-gradient(ellipse 80% 80% at 60% 40%, #1A3A7A 0%, #0E1B3D 60%);
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 60px;
+  }
+  #s1::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Cpath d='M0 60 L60 0' stroke='rgba(255,255,255,0.03)' stroke-width='1'/%3E%3C/svg%3E");
+  }
+  .s1-badge {
+    display: inline-block;
+    background: rgba(232,160,32,0.15);
+    border: 1px solid rgba(232,160,32,0.5);
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    padding: 6px 18px;
+    border-radius: 20px;
+    margin-bottom: 28px;
+    animation: fadeUp 0.8s 0.2s both;
+  }
+  .s1-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(36px, 5vw, 64px);
+    line-height: 1.1;
+    margin-bottom: 16px;
+    animation: fadeUp 0.8s 0.4s both;
+  }
+  .s1-title span { color: var(--accent); }
+  .s1-sub {
+    font-size: clamp(14px, 1.8vw, 20px);
+    color: rgba(255,255,255,0.6);
+    max-width: 560px;
+    line-height: 1.6;
+    margin-bottom: 40px;
+    animation: fadeUp 0.8s 0.6s both;
+  }
+  .s1-pills {
+    display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;
+    animation: fadeUp 0.8s 0.8s both;
+  }
+  .s1-pill {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.15);
+    padding: 8px 18px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .s1-circle {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.06);
+    animation: pulse 4s ease-in-out infinite;
+  }
+
+  /* ══════════════════════════════════════════
+     SLIDE 2 — Quality Gate
+  ══════════════════════════════════════════ */
+  #s2 {
+    background: linear-gradient(135deg, #0E1B3D 0%, #12224B 100%);
+    padding: 50px 60px 80px;
+  }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; flex: 1; }
+  .col-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 14px;
+    padding: 28px;
+  }
+  .col-card.blue-top { border-top: 3px solid var(--blue); }
+  .col-card.accent-top { border-top: 3px solid var(--accent); }
+  .col-title { font-size: 14px; font-weight: 700; letter-spacing: 0.5px; margin-bottom: 18px; color: rgba(255,255,255,0.9); }
+  .col-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.06);
+    font-size: 13px; line-height: 1.5; color: rgba(255,255,255,0.75);
+  }
+  .col-item:last-child { border: none; }
+  .col-icon { color: var(--safe); font-size: 12px; margin-top: 2px; flex-shrink: 0; }
+  .col-icon.new { color: var(--accent); }
+
+  /* ══════════════════════════════════════════
+     SLIDE 3 — Dual Gate
+  ══════════════════════════════════════════ */
+  #s3 {
+    background: #0E1B3D;
+    padding: 50px 60px 80px;
+    align-items: stretch;
+  }
+  .gate-grid { display: grid; grid-template-columns: 1fr auto 1fr; gap: 20px; align-items: center; flex: 1; margin-top: 20px; }
+  .gate-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 16px;
+    padding: 28px;
+    height: 100%;
+  }
+  .gate-card.engine { border-top: 4px solid #1A4B8C; }
+  .gate-card.brakes { border-top: 4px solid var(--safe); }
+  .gate-label { font-size: 11px; font-weight: 700; letter-spacing: 1.5px; opacity: 0.5; margin-bottom: 6px; }
+  .gate-title { font-family: 'DM Serif Display', serif; font-size: 22px; margin-bottom: 18px; }
+  .gate-item { display: flex; gap: 10px; font-size: 13px; color: rgba(255,255,255,0.72); padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,0.06); line-height: 1.5; }
+  .gate-item:last-child { border: none; }
+  .gate-sep { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .gate-sep-text { font-size: 11px; color: rgba(255,255,255,0.4); letter-spacing: 1px; writing-mode: vertical-rl; }
+  .gate-badge {
+    background: rgba(232,160,32,0.15); border: 1px solid var(--accent);
+    color: var(--accent); font-size: 10px; font-weight: 800; letter-spacing: 1.5px;
+    padding: 8px 14px; border-radius: 8px; text-align: center; white-space: nowrap;
+  }
+
+  /* ══════════════════════════════════════════
+     SLIDE 4 — Levels
+  ══════════════════════════════════════════ */
+  #s4 { background: #0A152E; padding: 50px 60px 80px; }
+  .levels-row { display: flex; gap: 10px; flex: 1; align-items: stretch; margin-top: 16px; }
+  .level-card {
+    flex: 1;
+    border-radius: 12px;
+    padding: 18px 14px;
+    display: flex; flex-direction: column; gap: 8px;
+    border: 1px solid rgba(255,255,255,0.07);
+    background: rgba(255,255,255,0.03);
+    position: relative;
+    transition: transform 0.2s;
+  }
+  .level-card:hover { transform: translateY(-4px); }
+  .lvl-num { font-size: 28px; font-weight: 700; opacity: 0.9; }
+  .lvl-name { font-size: 11px; font-weight: 700; letter-spacing: 0.5px; }
+  .lvl-desc { font-size: 12px; color: rgba(255,255,255,0.6); line-height: 1.5; flex: 1; }
+  .lvl-verdict {
+    font-size: 10px; font-weight: 800; letter-spacing: 1px;
+    padding: 4px 10px; border-radius: 20px; text-align: center; margin-top: auto;
+  }
+  .reject { background: rgba(192,57,43,0.2); color: #E74C3C; border: 1px solid rgba(192,57,43,0.4); }
+  .junior { background: rgba(232,160,32,0.2); color: var(--accent); border: 1px solid rgba(232,160,32,0.4); }
+  .hire   { background: rgba(26,122,90,0.2); color: #2ECC71; border: 1px solid rgba(26,122,90,0.4); }
+  .strong { background: rgba(26,122,90,0.3); color: #27AE60; border: 1px solid rgba(26,122,90,0.5); }
+  .lead   { background: rgba(26,75,140,0.3); color: #74B9FF; border: 1px solid rgba(26,75,140,0.5); }
+  .level-card.l-reject { border-top: 3px solid #E74C3C; }
+  .level-card.l-junior { border-top: 3px solid var(--accent); }
+  .level-card.l-hire   { border-top: 3px solid #27AE60; }
+  .level-card.l-strong { border-top: 4px solid #27AE60; }
+  .level-card.l-lead   { border-top: 3px solid #74B9FF; }
+  .min-bar {
+    background: rgba(232,160,32,0.1); border: 1px dashed rgba(232,160,32,0.5);
+    border-radius: 8px; padding: 10px 18px; text-align: center;
+    font-size: 12px; color: var(--accent); margin-top: 14px; font-weight: 600;
+  }
+
+  /* ══════════════════════════════════════════
+     SLIDE 5 — Dangerous Quadrant
+  ══════════════════════════════════════════ */
+  #s5 {
+    background: linear-gradient(160deg, #1A0A0A 0%, #0E1B3D 100%);
+    padding: 50px 60px 80px;
+  }
+  .danger-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; flex: 1; margin-top: 16px; }
+  .danger-card {
+    background: rgba(192,57,43,0.08);
+    border: 1px solid rgba(192,57,43,0.3);
+    border-radius: 14px; padding: 24px;
+  }
+  .danger-item { display: flex; gap: 10px; font-size: 13px; color: rgba(255,255,255,0.78); padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.06); line-height: 1.5; }
+  .danger-item:last-child { border: none; }
+  .danger-icon { color: #E74C3C; flex-shrink: 0; margin-top: 2px; }
+  .example-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 14px; padding: 24px;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .quote-block {
+    background: rgba(0,0,0,0.3);
+    border-left: 3px solid #E74C3C;
+    padding: 12px 16px;
+    font-style: italic;
+    font-size: 13px;
+    color: rgba(255,255,255,0.7);
+    border-radius: 0 8px 8px 0;
+    line-height: 1.6;
+  }
+  .score-pills { display: flex; gap: 10px; }
+  .score-pill {
+    padding: 6px 16px; border-radius: 6px; font-size: 12px; font-weight: 700;
+  }
+  .sp-f { background: rgba(26,75,140,0.3); border: 1px solid rgba(26,75,140,0.6); }
+  .sp-t { background: rgba(192,57,43,0.3); border: 1px solid rgba(192,57,43,0.6); }
+  .reject-verdict {
+    background: rgba(192,57,43,0.2); border: 1px solid #C0392B;
+    border-radius: 8px; padding: 10px 16px;
+    font-size: 12px; font-weight: 700; color: #E74C3C; letter-spacing: 0.5px;
+    text-align: center;
+  }
+
+  /* ══════════════════════════════════════════
+     SLIDE 6 — Interview Structure
+  ══════════════════════════════════════════ */
+  #s6 { background: #0E1B3D; padding: 50px 60px 80px; }
+  .struct-grid { display: grid; grid-template-columns: 3fr 2fr; gap: 24px; flex: 1; margin-top: 16px; }
+  .stage-block { display: flex; flex-direction: column; gap: 12px; }
+  .stage-title { font-size: 11px; font-weight: 700; letter-spacing: 1.5px; color: var(--accent); margin-bottom: 4px; }
+  .part-card {
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px; padding: 16px 20px;
+  }
+  .part-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .part-name { font-size: 13px; font-weight: 700; }
+  .part-time { font-size: 11px; color: var(--accent); background: rgba(232,160,32,0.1); padding: 3px 10px; border-radius: 20px; }
+  .part-dots { display: flex; flex-wrap: wrap; gap: 6px; }
+  .dot-tag {
+    font-size: 11px; color: rgba(255,255,255,0.65);
+    background: rgba(255,255,255,0.06); padding: 3px 10px; border-radius: 20px;
+  }
+  .stage2-card {
+    background: rgba(232,160,32,0.05); border: 1px solid rgba(232,160,32,0.2);
+    border-radius: 12px; padding: 20px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .s2-item { display: flex; gap: 10px; font-size: 13px; color: rgba(255,255,255,0.72); padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
+  .s2-item:last-child { border: none; }
+
+  /* ══════════════════════════════════════════
+     SLIDE 7 — Live Scenario
+  ══════════════════════════════════════════ */
+  #s7 { background: #0A152E; padding: 50px 60px 80px; }
+  .scenario-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; flex: 1; margin-top: 16px; }
+  .scenario-prompt {
+    background: rgba(26,75,140,0.1); border: 1px solid rgba(26,75,140,0.3);
+    border-radius: 14px; padding: 22px; margin-bottom: 14px;
+    font-size: 13px; line-height: 1.7; color: rgba(255,255,255,0.82);
+    font-style: italic;
+  }
+  .obs-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.06);
+    font-size: 13px;
+  }
+  .obs-row:last-child { border: none; }
+  .obs-level {
+    font-size: 10px; font-weight: 800; letter-spacing: 0.5px;
+    padding: 3px 10px; border-radius: 20px; min-width: 42px; text-align: center;
+  }
+  .obs-text { color: rgba(255,255,255,0.72); line-height: 1.5; }
+  .tips-card {
+    background: rgba(26,122,90,0.08); border: 1px solid rgba(26,122,90,0.25);
+    border-radius: 14px; padding: 22px;
+  }
+  .tip-item { display: flex; gap: 10px; font-size: 12.5px; color: rgba(255,255,255,0.75); padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,0.06); line-height: 1.5; }
+  .tip-item:last-child { border: none; }
+  .tip-arrow { color: var(--safe); flex-shrink: 0; }
+
+  /* ══════════════════════════════════════════
+     SLIDE 8 — Scoring
+  ══════════════════════════════════════════ */
+  #s8 { background: #0E1B3D; padding: 50px 60px 80px; }
+  .scoring-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; flex: 1; margin-top: 16px; }
+  .dim-card {
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 14px; padding: 22px;
+  }
+  .dim-card-title { font-size: 11px; font-weight: 700; letter-spacing: 1px; opacity: 0.5; margin-bottom: 14px; }
+  .dim-row {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,0.06); gap: 16px;
+  }
+  .dim-row:last-child { border: none; }
+  .dim-name { font-size: 13px; font-weight: 600; }
+  .dim-scale { font-size: 11px; color: var(--accent); font-weight: 700; min-width: 48px; text-align: right; }
+  .dim-desc { font-size: 11px; color: rgba(255,255,255,0.5); }
+  .matrix-card {
+    background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 14px; padding: 22px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .matrix-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 14px; border-radius: 8px; font-size: 12px;
+  }
+  .matrix-cond { font-weight: 600; min-width: 180px; }
+  .matrix-verdict { font-weight: 800; font-size: 11px; letter-spacing: 0.5px; }
+  .m-hire { background: rgba(26,122,90,0.15); border: 1px solid rgba(26,122,90,0.3); }
+  .m-junior { background: rgba(232,160,32,0.1); border: 1px solid rgba(232,160,32,0.3); }
+  .m-danger { background: rgba(192,57,43,0.15); border: 1px solid rgba(192,57,43,0.35); }
+  .m-reject { background: rgba(100,100,100,0.1); border: 1px solid rgba(100,100,100,0.3); }
+  .m-strong { background: rgba(26,75,140,0.15); border: 1px solid rgba(26,75,140,0.35); }
+
+  /* ══════════════════════════════════════════
+     SLIDE 9 — Takeaways
+  ══════════════════════════════════════════ */
+  #s9 {
+    background: radial-gradient(ellipse 70% 70% at 50% 50%, #1A3A7A 0%, #0A152E 70%);
+    padding: 50px 60px 80px;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+  .takeaways-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; width: 100%; max-width: 900px; margin-top: 28px; }
+  .ta-card {
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 14px; padding: 22px 18px;
+    display: flex; flex-direction: column; gap: 10px;
+    transition: transform 0.2s, border-color 0.2s;
+  }
+  .ta-card:hover { transform: translateY(-4px); border-color: rgba(255,255,255,0.2); }
+  .ta-num { font-family: 'DM Serif Display', serif; font-size: 36px; color: var(--accent); opacity: 0.4; }
+  .ta-text { font-size: 13px; line-height: 1.65; color: rgba(255,255,255,0.8); }
+  .closing-strip {
+    margin-top: 28px;
+    background: rgba(232,160,32,0.1); border: 1px solid rgba(232,160,32,0.3);
+    border-radius: 12px; padding: 16px 28px;
+    font-size: 15px; font-weight: 500; color: var(--accent); max-width: 700px;
+    line-height: 1.6;
+  }
+
+  /* ── Shared Layout Components ── */
+  .slide-header {
+    margin-bottom: 20px;
+  }
+  .slide-tag {
+    display: inline-block;
+    font-size: 10px; font-weight: 700; letter-spacing: 2px;
+    color: rgba(255,255,255,0.4);
+    border: 1px solid rgba(255,255,255,0.12);
+    padding: 4px 12px; border-radius: 20px;
+    margin-bottom: 10px;
+  }
+  .slide-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(22px, 2.8vw, 34px);
+    line-height: 1.15;
+    margin-bottom: 6px;
+  }
+  .slide-sub {
+    font-size: 13px; color: rgba(255,255,255,0.5); line-height: 1.5;
+  }
+  .content-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  /* ── Animations ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 0.4; }
+    50%       { transform: scale(1.06); opacity: 0.7; }
+  }
+  @keyframes slideInLeft {
+    from { opacity: 0; transform: translateX(-24px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+
+  .slide.active .slide-header { animation: fadeUp 0.6s 0.1s both; }
+  .slide.active .content-area { animation: fadeUp 0.7s 0.3s both; }
+
+  /* ── Slide number dots ── */
+  #dots {
+    position: fixed;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 100;
+  }
+  .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.25);
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .dot.active { background: var(--accent); transform: scale(1.5); }
+</style>
+</head>
+<body>
+
+<div id="stage">
+
+  <!-- ══ SLIDE 1 ══ -->
+  <div class="slide active" id="s1">
+    <div class="s1-circle" style="width:400px;height:400px;bottom:-100px;right:-80px;"></div>
+    <div class="s1-circle" style="width:600px;height:600px;top:-200px;left:-200px;"></div>
+    <div class="s1-badge">MODULE 1 — QA ROLE</div>
+    <div class="s1-title">AI-Integrated <span>Hiring</span><br>QA Panelist Playbook</div>
+    <div class="s1-sub">Assessing AI Proficiency in Quality Assurance Candidates — A practical guide for interview panels</div>
+    <div class="s1-pills">
+      <div class="s1-pill">⚡ AI Fluency</div>
+      <div class="s1-pill">🧠 AI Thinking</div>
+      <div class="s1-pill">🎯 Dual Gate Rule</div>
+      <div class="s1-pill">📊 L0–L5 Levels</div>
+    </div>
+  </div>
+
+  <!-- ══ SLIDE 2 ══ -->
+  <div class="slide" id="s2">
+    <div class="slide-header">
+      <div class="slide-tag">QA MODULE — SLIDE 2</div>
+      <div class="slide-title">AI as the Quality Gate — Not a Replacement</div>
+      <div class="slide-sub">AI proficiency is assessed alongside — not instead of — QA functional skills.</div>
+    </div>
+    <div class="content-area">
+      <div class="two-col">
+        <div class="col-card blue-top">
+          <div class="col-title">✓ WHAT STAYS THE SAME</div>
+          <div class="col-item"><span class="col-icon">✓</span> Test design &amp; coverage strategy</div>
+          <div class="col-item"><span class="col-icon">✓</span> Risk-based testing and defect reasoning</div>
+          <div class="col-item"><span class="col-icon">✓</span> STLC knowledge and process understanding</div>
+          <div class="col-item"><span class="col-icon">✓</span> Automation skills (where applicable)</div>
+          <div class="col-item"><span class="col-icon">✓</span> Stakeholder management &amp; communication</div>
+          <div class="col-item"><span class="col-icon">✓</span> Domain and insurance-specific knowledge</div>
+        </div>
+        <div class="col-card accent-top">
+          <div class="col-title">▸ WHAT'S NEW: AI PROFICIENCY LAYER</div>
+          <div class="col-item"><span class="col-icon new">▸</span> AI Fluency — how effectively they use AI tools</div>
+          <div class="col-item"><span class="col-icon new">▸</span> AI Thinking — how they validate and own AI output</div>
+          <div class="col-item"><span class="col-icon new">▸</span> Assessed via targeted questions + live AI scenario</div>
+          <div class="col-item"><span class="col-icon new">▸</span> Scored independently — never averaged together</div>
+          <div class="col-item"><span class="col-icon new">▸</span> Mandatory for all QA roles — not optional</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SLIDE 3 ══ -->
+  <div class="slide" id="s3">
+    <div class="slide-header">
+      <div class="slide-tag">QA MODULE — SLIDE 3</div>
+      <div class="slide-title">The Dual Gate Rule: Two Scores. Two Gates.</div>
+      <div class="slide-sub">Both scores must meet the minimum threshold. Neither compensates for the other.</div>
+    </div>
+    <div class="content-area">
+      <div class="gate-grid">
+        <div class="gate-card engine">
+          <div class="gate-label">DIMENSION 1</div>
+          <div class="gate-title">⚡ AI Fluency — The Engine</div>
+          <div class="gate-item"><span>▸</span> How fast and effectively do they use AI tools?</div>
+          <div class="gate-item"><span>▸</span> Quality and structure of their prompts</div>
+          <div class="gate-item"><span>▸</span> Number of iterations in a session</div>
+          <div class="gate-item"><span>▸</span> Ability to direct AI toward a specific output</div>
+          <div class="gate-item"><span>▸</span> <em style="opacity:0.6">Think: the engine — it drives speed</em></div>
+        </div>
+        <div class="gate-sep">
+          <div class="gate-badge">BOTH<br>REQUIRED</div>
+          <div class="gate-sep-text">DUAL GATE RULE</div>
+        </div>
+        <div class="gate-card brakes">
+          <div class="gate-label">DIMENSION 2</div>
+          <div class="gate-title">🧠 AI Thinking — Brakes &amp; Steering</div>
+          <div class="gate-item"><span>▸</span> Do they validate AI output against requirements?</div>
+          <div class="gate-item"><span>▸</span> Do they catch missing scenarios (edge cases)?</div>
+          <div class="gate-item"><span>▸</span> Do they take full ownership of the output?</div>
+          <div class="gate-item"><span>▸</span> Do they challenge AI when contextually wrong?</div>
+          <div class="gate-item"><span>▸</span> <em style="opacity:0.6">Think: the brakes — it ensures safety</em></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SLIDE 4 ══ -->
+  <div class="slide" id="s4">
+    <div class="slide-header">
+      <div class="slide-tag">QA MODULE — SLIDE 4</div>
+      <div class="slide-title">QA AI Proficiency Levels: L0 to L5</div>
+      <div class="slide-sub">Minimum bar: L3 (Workflow Integrator) for standard roles. L4+ for senior/lead roles.</div>
+    </div>
+    <div class="content-area">
+      <div class="levels-row">
+        <div class="level-card l-reject">
+          <div class="lvl-num">L0</div>
+          <div class="lvl-name">Avoidant</div>
+          <div class="lvl-desc">Does not use AI. Dismissive or states AI has no role in testing.</div>
+          <div class="lvl-verdict reject">REJECT</div>
+        </div>
+        <div class="level-card l-reject">
+          <div class="lvl-num">L1</div>
+          <div class="lvl-name">Passive Copier</div>
+          <div class="lvl-desc">Single prompt, accepts output as-is, no validation steps taken.</div>
+          <div class="lvl-verdict reject">REJECT</div>
+        </div>
+        <div class="level-card l-junior">
+          <div class="lvl-num">L2</div>
+          <div class="lvl-name">Prompt User</div>
+          <div class="lvl-desc">Drafts test cases with AI, basic structure, limited domain rules.</div>
+          <div class="lvl-verdict junior">JUNIOR ONLY</div>
+        </div>
+        <div class="level-card l-hire">
+          <div class="lvl-num" style="color:#2ECC71">L3</div>
+          <div class="lvl-name">Workflow Integrator</div>
+          <div class="lvl-desc">Iterates prompts, validates against requirements and domain rules.</div>
+          <div class="lvl-verdict hire">HIRE ✓</div>
+        </div>
+        <div class="level-card l-strong">
+          <div class="lvl-num" style="color:#27AE60">L4</div>
+          <div class="lvl-name">Decision Maker</div>
+          <div class="lvl-desc">Challenges AI, applies context, sequences prompts strategically.</div>
+          <div class="lvl-verdict strong">STRONG HIRE ✓</div>
+        </div>
+        <div class="level-card l-lead">
+          <div class="lvl-num" style="color:#74B9FF">L5</div>
+          <div class="lvl-name">Agentic Practitioner</div>
+          <div class="lvl-desc">Builds AI-driven QA systems (e.g. automated RCA frameworks).</div>
+          <div class="lvl-verdict lead">LEAD / MANAGER</div>
+        </div>
+      </div>
+      <div class="min-bar">Minimum hiring bar: Fluency ≥ 3 &amp; Thinking ≥ 3 for standard roles</div>
+    </div>
+  </div>
+
+  <!-- ══ SLIDE 5 ══ -->
+  <div class="slide" id="s5">
+    <div class="slide-header">
+      <div class="slide-tag">QA MODULE — SLIDE 5</div>
+      <div class="slide-title">⚠ The Dangerous Quadrant — Automatic Reject</div>
+      <div class="slide-sub">High fluency with low thinking is the most dangerous profile. Never hire from this quadrant.</div>
+    </div>
+    <div class="content-area">
+      <div class="danger-grid">
+        <div class="danger-card">
+          <div style="font-size:13px;font-weight:700;color:#E74C3C;margin-bottom:14px;letter-spacing:0.5px;">PROFILE: HIGH FLUENCY (4–5) + LOW THINKING (1–2)</div>
+          <div class="danger-item"><span class="danger-icon">⚠</span> Produces polished, convincing-looking output</div>
+          <div class="danger-item"><span class="danger-icon">⚠</span> Uses well-structured prompts, multiple iterations</div>
+          <div class="danger-item"><span class="danger-icon">⚠</span> Output passes initial review — but critical scenarios are missing</div>
+          <div class="danger-item"><span class="danger-icon">⚠</span> Cannot explain validation steps or what they changed</div>
+          <div class="danger-item"><span class="danger-icon">⚠</span> Deflects ownership: "That's what AI gave me"</div>
+          <div class="danger-item"><span class="danger-icon">⚠</span> Scores fluency 4 or 5 but thinking only 1 or 2</div>
+        </div>
+        <div class="example-card">
+          <div style="font-size:11px;font-weight:700;letter-spacing:1px;color:rgba(255,255,255,0.4);">REAL EXAMPLE</div>
+          <div style="font-size:13px;color:rgba(255,255,255,0.82);line-height:1.6;">
+            A candidate uses AI to generate a regression suite for a billing system change. The output looks exhaustive — 40+ scenarios covered.
+          </div>
+          <div style="font-size:13px;color:rgba(255,255,255,0.7);line-height:1.5;">But when probed: <strong style="color:#E74C3C">audit-sensitive and negative financial scenarios are completely absent.</strong></div>
+          <div class="quote-block">"That's what AI generated."</div>
+          <div class="score-pills">
+            <div class="score-pill sp-f">Fluency: 4</div>
+            <div class="score-pill sp-t">Thinking: 2</div>
+          </div>
+          <div class="reject-verdict">DECISION: REJECT — Even excellent domain skills cannot save a candidate who fails on AI thinking.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SLIDE 6 ══ -->
+  <div class="slide" id="s6">
+    <div class="slide-header">
+      <div class="slide-tag">QA MODULE — SLIDE 6</div>
+      <div class="slide-title">QA Technical Interview Structure</div>
+      <div class="slide-sub">Total recommended time: 60–75 minutes. Both stages are mandatory.</div>
+    </div>
+    <div class="content-area">
+      <div class="struct-grid">
+        <div class="stage-block">
+          <div class="stage-title">STAGE 1 — TECHNICAL INTERVIEW</div>
+          <div class="part-card">
+            <div class="part-header">
+              <div class="part-name">Part 1: Domain &amp; QA Capability</div>
+              <div class="part-time">20–25 min</div>
+            </div>
+            <div class="part-dots">
+              <span class="dot-tag">STLC knowledge</span>
+              <span class="dot-tag">Risk-based testing</span>
+              <span class="dot-tag">Defect analysis</span>
+              <span class="dot-tag">Automation skills</span>
+              <span class="dot-tag">Requirements thinking</span>
+              <span class="dot-tag">Domain knowledge</span>
+            </div>
+          </div>
+          <div class="part-card" style="border-top:3px solid rgba(26,75,140,0.7)">
+            <div class="part-header">
+              <div class="part-name">Part 2A: AI Knowledge Questions</div>
+              <div class="part-time">10–15 min</div>
+            </div>
+            <div class="part-dots">
+              <span class="dot-tag">AI usage in test design</span>
+              <span class="dot-tag">Defect analysis</span>
+              <span class="dot-tag">Identify L0–L5 level</span>
+              <span class="dot-tag">RCA with AI</span>
+            </div>
+          </div>
+          <div class="part-card" style="border-top:3px solid var(--accent)">
+            <div class="part-header">
+              <div class="part-name">Part 2B: Live AI Scenario</div>
+              <div class="part-time">10–15 min</div>
+            </div>
+            <div class="part-dots">
+              <span class="dot-tag">Candidate uses preferred tool</span>
+              <span class="dot-tag">Screen share</span>
+              <span class="dot-tag">Observe: prompt quality</span>
+              <span class="dot-tag">Iteration count</span>
+              <span class="dot-tag">Validation behaviour</span>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="stage-title">STAGE 2 — MANAGER ROUND</div>
+          <div class="stage2-card">
+            <div class="s2-item"><span style="color:var(--accent)">▸</span> Final hiring decision</div>
+            <div class="s2-item"><span style="color:var(--accent)">▸</span> Stakeholder &amp; leadership mindset</div>
+            <div class="s2-item"><span style="color:var(--accent)">▸</span> AI mindset assessment</div>
+            <div class="s2-item"><span style="color:var(--accent)">▸</span> Team-level governance thinking</div>
+            <div class="s2-item"><span style="color:var(--accent)">▸</span> Soft skills &amp; cultural fit</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SLIDE 7 ══ -->
+  <div class="slide" id="s7">
+    <div class="slide-header">
+      <div class="slide-tag">QA MODULE — SLIDE 7</div>
+      <div class="slide-title">Running the Live AI Scenario</div>
+      <div class="slide-sub">Observation focus: How they work with AI — not the final answer.</div>
+    </div>
+    <div class="content-area">
+      <div class="scenario-grid">
+        <div>
+          <div class="scenario-prompt">
+            🍽 "A restaurant now wants to add a loyalty programme — customers earn points per order and can redeem them for discounts. Use AI to write the test scenarios and identify which existing areas might be impacted."
+          </div>
+          <div style="font-size:11px;font-weight:700;letter-spacing:1px;color:rgba(255,255,255,0.4);margin-bottom:10px;">WHAT TO OBSERVE</div>
+          <div class="obs-row">
+            <span class="obs-level" style="background:rgba(192,57,43,0.2);color:#E74C3C;border:1px solid rgba(192,57,43,0.4);">L1–2</span>
+            <span class="obs-text">Single prompt, reads output → no follow-up</span>
+          </div>
+          <div class="obs-row">
+            <span class="obs-level" style="background:rgba(232,160,32,0.15);color:var(--accent);border:1px solid rgba(232,160,32,0.4);">L2</span>
+            <span class="obs-text">1–2 prompts, light iteration</span>
+          </div>
+          <div class="obs-row">
+            <span class="obs-level" style="background:rgba(26,122,90,0.2);color:#2ECC71;border:1px solid rgba(26,122,90,0.4);">L3</span>
+            <span class="obs-text">Structured prompt, iterates, validates coverage</span>
+          </div>
+          <div class="obs-row">
+            <span class="obs-level" style="background:rgba(26,122,90,0.3);color:#27AE60;border:1px solid rgba(26,122,90,0.5);">L4</span>
+            <span class="obs-text">Challenges AI, applies domain rules, owns output</span>
+          </div>
+          <div class="obs-row">
+            <span class="obs-level" style="background:rgba(26,75,140,0.3);color:#74B9FF;border:1px solid rgba(26,75,140,0.5);">L4–5</span>
+            <span class="obs-text">Decomposes problem first, builds structured approach</span>
+          </div>
+        </div>
+        <div class="tips-card">
+          <div style="font-size:11px;font-weight:700;letter-spacing:1px;color:rgba(26,122,90,0.7);margin-bottom:12px;">PANELIST TIPS</div>
+          <div class="tip-item"><span class="tip-arrow">▸</span> Stay silent — let the candidate lead</div>
+          <div class="tip-item"><span class="tip-arrow">▸</span> Note the number of prompts sent</div>
+          <div class="tip-item"><span class="tip-arrow">▸</span> Listen for validation language: <em>"Let me check this against..."</em></div>
+          <div class="tip-item"><span class="tip-arrow">▸</span> Watch for ownership language: <em>"I adjusted this because..."</em></div>
+          <div class="tip-item"><span class="tip-arrow">▸</span> Ask at end: <em>"What would you add or change?"</em></div>
+          <div class="tip-item"><span class="tip-arrow">▸</span> Ask: <em>"What did AI miss?"</em></div>
+          <div class="tip-item"><span class="tip-arrow">▸</span> Ask: <em>"Who is accountable — you or the AI?"</em></div>
+          <div class="tip-item"><span class="tip-arrow">▸</span> Do NOT give hints or prompt them</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SLIDE 8 ══ -->
+  <div class="slide" id="s8">
+    <div class="slide-header">
+      <div class="slide-tag">QA MODULE — SLIDE 8</div>
+      <div class="slide-title">Scoring &amp; Decision Framework</div>
+      <div class="slide-sub">Scoring is independent. Never average AI fluency and AI thinking.</div>
+    </div>
+    <div class="content-area">
+      <div class="scoring-grid">
+        <div class="dim-card">
+          <div class="dim-card-title">SCORE SHEET DIMENSIONS</div>
+          <div class="dim-row">
+            <div><div class="dim-name">Domain &amp; QA Knowledge</div><div class="dim-desc">STLC, defect reasoning, test design, automation</div></div>
+            <div class="dim-scale">1 – 5</div>
+          </div>
+          <div class="dim-row">
+            <div><div class="dim-name">AI Fluency</div><div class="dim-desc">Prompt quality, iteration count, tool usage</div></div>
+            <div class="dim-scale">L0–L5</div>
+          </div>
+          <div class="dim-row">
+            <div><div class="dim-name">AI Thinking</div><div class="dim-desc">Validation, ownership, domain application</div></div>
+            <div class="dim-scale">L0–L5</div>
+          </div>
+          <div class="dim-row">
+            <div><div class="dim-name">Communication &amp; Soft Skills</div><div class="dim-desc">Clarity, stakeholder management</div></div>
+            <div class="dim-scale">1 – 5</div>
+          </div>
+        </div>
+        <div class="matrix-card">
+          <div style="font-size:11px;font-weight:700;letter-spacing:1px;color:rgba(255,255,255,0.4);margin-bottom:6px;">DECISION MATRIX</div>
+          <div class="matrix-row m-hire">
+            <div class="matrix-cond">Fluency ≥ 3 &amp; Thinking ≥ 3</div>
+            <div class="matrix-verdict" style="color:#2ECC71">HIRE — Standard/Senior</div>
+          </div>
+          <div class="matrix-row m-junior">
+            <div class="matrix-cond">Fluency ≥ 2 &amp; Thinking ≥ 2</div>
+            <div class="matrix-verdict" style="color:var(--accent)">CONDITIONAL — Junior Only</div>
+          </div>
+          <div class="matrix-row m-danger">
+            <div class="matrix-cond">Fluency 4–5 &amp; Thinking 1–2</div>
+            <div class="matrix-verdict" style="color:#E74C3C">REJECT — Dangerous Quadrant</div>
+          </div>
+          <div class="matrix-row m-reject">
+            <div class="matrix-cond">Both below 2</div>
+            <div class="matrix-verdict" style="color:rgba(255,255,255,0.5)">REJECT — All Levels</div>
+          </div>
+          <div class="matrix-row m-strong">
+            <div class="matrix-cond">Fluency ≥ 4 &amp; Thinking ≥ 4</div>
+            <div class="matrix-verdict" style="color:#74B9FF">STRONG HIRE — Lead/Senior</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SLIDE 9 ══ -->
+  <div class="slide" id="s9">
+    <div class="slide-header" style="text-align:center">
+      <div class="slide-tag">QA MODULE — SLIDE 9</div>
+      <div class="slide-title">Key Takeaways — QA Module</div>
+      <div class="slide-sub">What every QA panelist must remember</div>
+    </div>
+    <div class="takeaways-grid">
+      <div class="ta-card">
+        <div class="ta-num">01</div>
+        <div class="ta-text"><strong>Both dimensions matter equally.</strong> AI Fluency is speed. AI Thinking is safety. You must hire for both.</div>
+      </div>
+      <div class="ta-card">
+        <div class="ta-num">02</div>
+        <div class="ta-text"><strong>Never average the scores.</strong> Record fluency and thinking independently. Neither compensates for the other.</div>
+      </div>
+      <div class="ta-card">
+        <div class="ta-num">03</div>
+        <div class="ta-text"><strong>Ownership is the biggest signal.</strong> A strong candidate says: "I own this output." A red flag says: "AI said this."</div>
+      </div>
+      <div class="ta-card">
+        <div class="ta-num">04</div>
+        <div class="ta-text"><strong>The dangerous quadrant is the riskiest hire.</strong> Polished output with no thinking = future production incidents.</div>
+      </div>
+      <div class="ta-card">
+        <div class="ta-num">05</div>
+        <div class="ta-text"><strong>Use the tools provided.</strong> The question bank, scoring sheet, and examples support consistent, fair decisions.</div>
+      </div>
+      <div class="ta-card" style="border-color:rgba(232,160,32,0.3);background:rgba(232,160,32,0.07)">
+        <div class="ta-num" style="color:var(--accent)">⚡</div>
+        <div class="ta-text" style="color:var(--accent)"><strong>The engine gets you there fast. The brakes keep you from crashing.</strong></div>
+      </div>
+    </div>
+    <div class="closing-strip">
+      "We are building a QA practice that can move fast AND catch the things AI misses. That is the standard we are hiring to."
+    </div>
+  </div>
+
+</div><!-- /stage -->
+
+<!-- Nav Dots -->
+<div id="dots">
+  <div class="dot active" onclick="goTo(0)"></div>
+  <div class="dot" onclick="goTo(1)"></div>
+  <div class="dot" onclick="goTo(2)"></div>
+  <div class="dot" onclick="goTo(3)"></div>
+  <div class="dot" onclick="goTo(4)"></div>
+  <div class="dot" onclick="goTo(5)"></div>
+  <div class="dot" onclick="goTo(6)"></div>
+  <div class="dot" onclick="goTo(7)"></div>
+  <div class="dot" onclick="goTo(8)"></div>
+</div>
+
+<!-- Controls -->
+<button id="script-toggle" onclick="toggleScript()">SHOW NOTES</button>
+<div id="script-panel"></div>
+
+<div id="controls">
+  <button class="ctrl-btn" onclick="prevSlide()">◀</button>
+  <div id="progress-track" onclick="seekProgress(event)">
+    <div id="progress-fill" style="width:11.1%"></div>
+  </div>
+  <button class="ctrl-btn" onclick="nextSlide()">▶</button>
+  <div id="slide-counter">1 / 9</div>
+</div>
+
+<script>
+const NOTES = [
+  "Welcome to the QA AI Assessment module. This session focuses on how to assess AI proficiency when interviewing QA candidates. AI is embedded as a quality gate — not a replacement for your QA capability assessment. By the end, you will know exactly what to look for, what questions to ask, and how to score AI fluency and thinking. Total recommended interview time: 60–75 minutes.",
+  "Key message: AI is a quality gate on top of existing QA skills — it does not replace them. The left column represents everything you already assess. Nothing changes there. What's new is the right column: two additional dimensions — AI Fluency and AI Thinking. Both are mandatory. Neither is optional. Candidates flagged without AI background on their resume will be screened out before reaching you.",
+  "Fluency and Thinking are two separate, independent scores. You cannot average them or compensate one with the other. Think of it like a car: fluency is the engine — it determines how fast you go. Thinking is the brakes — it determines whether you arrive safely. A car with a powerful engine but no brakes is the most dangerous vehicle on the road. Critical rule: Fluency 4 + Thinking 2 = REJECT (dangerous quadrant).",
+  "Walk through each level briefly. The 'green line' is at L3. L0 says: 'I don't trust AI for testing.' L1 types one prompt and uses whatever it gives. L2 drafts test cases with AI but does not add domain-specific rules — borderline. L3 iterates multiple times, adds edge cases AI missed, validates against requirements — this is your baseline hire for standard QA roles. L4 challenges AI assumptions and cross-references compliance guidelines. L5 builds full agentic QA systems.",
+  "This is one of the most critical slides. A candidate who is fluent with AI but has poor thinking is MORE dangerous than someone who doesn't use AI at all. Their output looks credible but may be critically flawed. The real example: a candidate generates 40 scenarios for a billing regression. It looks comprehensive. But when probed — audit-sensitive and negative financial test cases are entirely missing. The candidate says: 'That's what AI generated.' Fluency 4, Thinking 2. Direct reject at any seniority level.",
+  "Walk through the three parts of Stage 1 — all three are mandatory. Part 1 is your existing QA assessment, unchanged. For API or specialist roles, you can extend Part 1 to 35–40 minutes, leaving 15 minutes for AI assessment. Part 2A: ask open-ended questions about AI usage — 'Walk me through how you use AI for defect analysis.' Part 2B: ask the candidate to open any free AI tool (ChatGPT, Gemini), share their screen, and run the live scenario. TA will inform candidates in advance to have their tool ready.",
+  "How to set it up: read the scenario exactly as written — no hints. Give the candidate 10 minutes and observe in silence. Take notes on your scoring sheet as they work. After the 10 minutes, ask follow-up questions: 'What did the AI get wrong or miss?' 'What would you add for a real insurance context?' And critically: 'Who is accountable — you or the AI?' A strong candidate answers unambiguously: 'I am. The AI is a tool. I own the output.' A red-flag candidate says: 'The AI covered it, so I'd go with that.'",
+  "Scoring guidance: Domain and QA Knowledge scored 1–5 using your existing approach. AI Fluency and AI Thinking each scored L0–L5, assessed from Part 2A questions and the live scenario together. Communication as always. Decision: Fluency ≥ 3 AND Thinking ≥ 3 meets the bar for standard roles. Fluency 4–5 but Thinking 1–2 is an automatic reject regardless of domain skills. Always add notes explaining your scores — the next-round interviewer relies on them.",
+  "Close with these five takeaways. One: both dimensions matter equally. Two: record scores independently — do not average. Three: ownership is the biggest signal of AI thinking. Four: the dangerous quadrant is the riskiest hire — polished output with no thinking equals future production incidents. Five: use the tools provided — the question bank, scoring sheet, and examples exist to support you. Documents will be shared after this session: playbook, question bank, scoring sheet, and FAQ."
+];
+
+let current = 0;
+const slides = document.querySelectorAll('.slide');
+const dots = document.querySelectorAll('.dot');
+const fill = document.getElementById('progress-fill');
+const counter = document.getElementById('slide-counter');
+const scriptPanel = document.getElementById('script-panel');
+const scriptToggle = document.getElementById('script-toggle');
+let scriptVisible = false;
+
+function goTo(n) {
+  slides[current].classList.remove('active');
+  dots[current].classList.remove('active');
+  current = Math.max(0, Math.min(n, slides.length - 1));
+  slides[current].classList.add('active');
+  dots[current].classList.add('active');
+  fill.style.width = ((current + 1) / slides.length * 100) + '%';
+  counter.textContent = (current + 1) + ' / ' + slides.length;
+  scriptPanel.textContent = NOTES[current];
+}
+
+function nextSlide() { goTo(current + 1); }
+function prevSlide() { goTo(current - 1); }
+
+function toggleScript() {
+  scriptVisible = !scriptVisible;
+  scriptPanel.classList.toggle('visible', scriptVisible);
+  scriptToggle.textContent = scriptVisible ? 'HIDE NOTES' : 'SHOW NOTES';
+}
+
+function seekProgress(e) {
+  const rect = document.getElementById('progress-track').getBoundingClientRect();
+  const ratio = (e.clientX - rect.left) / rect.width;
+  goTo(Math.floor(ratio * slides.length));
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextSlide();
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') prevSlide();
+  if (e.key === 'n' || e.key === 'N') toggleScript();
+});
+
+// Touch/swipe
+let tx = 0;
+document.addEventListener('touchstart', e => tx = e.touches[0].clientX);
+document.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - tx;
+  if (Math.abs(dx) > 60) dx < 0 ? nextSlide() : prevSlide();
+});
+
+// init notes
+scriptPanel.textContent = NOTES[0];
+</script>
+</body>
+</html>
